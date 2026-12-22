@@ -1,0 +1,4 @@
+interface:
+  display_name: "FxTwitter CLI"
+  short_description: "Read public X posts and timelines with fxt"
+  default_prompt: "Use $fxtwitter to summarize recent posts from a public X account with links."

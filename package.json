@@ -1,0 +1,22 @@
+{
+  "name": "fxtwitter-cli",
+  "version": "0.1.0",
+  "description": "Unofficial cross-platform CLI for the FxTwitter public API",
+  "type": "module",
+  "bin": { "fxt": "dist/cli.js" },
+  "files": ["dist", "skills", "README.zh-CN.md"],
+  "engines": { "node": ">=20.19" },
+  "license": "MIT",
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/cli.js",
+    "test": "npm run build && node --test",
+    "prepack": "npm run build",
+    "format": "prettier --write src test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "prettier": "^3.5.3",
+    "typescript": "~5.9.3"
+  }
+}
