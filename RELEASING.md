@@ -10,7 +10,8 @@
 
 - Run `npm run changeset` for user-facing changes. Choose a version bump and commit the generated Markdown file with your PR. Skip this step for CI-only changes.
 - After a merge to `main`, **Version packages** opens or updates the same-repository `changeset-release/main` PR. Review the version, lockfile, and changelog. To retry after fixing the token, run **Version packages** manually on `main`.
-- Merging that PR authorizes publication. **Publish release** tests and installs the archive, publishes it via npm OIDC, verifies registry integrity, then creates a GitHub Release with the archive and `SHA256SUMS`.
+- Merging that PR authorizes publication. On a push to `main` that changes `package.json`, **Publish release** verifies that the commit merged the repository's Changesets PR and changed the version. It tests and installs the archive, publishes it via npm OIDC, verifies registry integrity, then creates a GitHub Release with the archive and `SHA256SUMS`.
+- If the original workflow could not run, dispatch **Publish release** on `main` with the merged version PR number. Recovery builds the original merge commit and requires its version to match the current version on `main`.
 - If publishing or finalization fails, inspect the logs and rerun only the failed jobs to reuse the original archive. A published version must match the archive's SHA-512 integrity. Investigate a mismatch before proceeding.
 
 ## CI
