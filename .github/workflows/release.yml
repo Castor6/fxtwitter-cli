@@ -1,0 +1,117 @@
+name: Publish release
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    if: >-
+      github.repository == 'Castor6/fxtwitter-cli' &&
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'changeset-release/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.pack.outputs.version }}
+      integrity: ${{ steps.pack.outputs.integrity }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - id: pack
+        run: |
+          version=$(node -p "require('./package.json').version")
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          awk -v header="## $version" '/^## / { if (found) exit; found = ($0 == header); next } found' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md
+          npm pack
+          archive="fxtwitter-cli-$version.tgz"
+          npm install -g "./$archive" --ignore-scripts --no-audit --no-fund
+          test "$(fxt --version)" = "$version"
+          fxt --help
+          sha256sum "$archive" > SHA256SUMS
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "integrity=sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          if-no-files-found: error
+          path: |
+            fxtwitter-cli-*.tgz
+            SHA256SUMS
+            notes.md
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    environment: npm-publishing
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VERSION: ${{ needs.package.outputs.version }}
+      EXPECTED: ${{ needs.package.outputs.integrity }}
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.18.0
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Publish the verified archive and check registry integrity
+        shell: bash
+        run: |
+          sha256sum -c SHA256SUMS
+          archive="fxtwitter-cli-$VERSION.tgz"
+          test "sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)" = "$EXPECTED"
+          url="https://registry.npmjs.org/fxtwitter-cli/$VERSION"
+          status=$(curl -sS -o metadata.json -w '%{http_code}' "$url")
+          case "$status" in
+            404) npm publish "./$archive" --access public --provenance --ignore-scripts ;;
+            200) echo "Version already published. Checking integrity before continuing." ;;
+            *) echo "Registry returned HTTP $status"; exit 1 ;;
+          esac
+          for attempt in {1..12}; do
+            if curl -fsS "$url" -o metadata.json; then
+              test "$(jq -r .dist.integrity metadata.json)" = "$EXPECTED"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
+
+  github-release:
+    needs: [package, publish]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+      - name: Create the release at the merged commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          sha256sum -c SHA256SUMS
+          tag="v$VERSION"
+          if gh api "repos/$GH_REPO/git/ref/tags/$tag" > tag.json 2>/dev/null; then
+            test "$(jq -r .object.sha tag.json)" = "$COMMIT"
+          fi
+          gh release create "$tag" "fxtwitter-cli-$VERSION.tgz" SHA256SUMS \
+            --target "$COMMIT" --title "$tag" --notes-file notes.md

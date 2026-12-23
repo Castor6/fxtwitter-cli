@@ -1,5 +1,9 @@
 name: CLI
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -10,11 +14,7 @@ jobs:
       matrix:
         os: [ubuntu-latest]
         node: ['20.19.0', '22', '24']
-        include:
-          - os: windows-latest
-            node: '24'
-          - os: macos-15
-            node: '24'
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"os":"windows-latest","node":"24"},{"os":"macos-15","node":"24"}]' || '[]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,3 +30,9 @@ jobs:
           npm install -g ./fxtwitter-cli-*.tgz --ignore-scripts --no-audit --no-fund
           fxt --version
           fxt --help
+  validate:
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.test.result }}" = success

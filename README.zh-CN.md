@@ -17,7 +17,7 @@
 
 Windows、macOS 和 Linux 均需 Node.js 20.19 或更高版本，建议使用 22 或 24。CLI 运行时没有第三方依赖。
 
-> 首个 npm 版本尚未发布。现在请[从源码安装](#开发与测试)，发布后即可使用以下命令。
+> 如果 npm 上暂时找不到这个包，请[从源码安装](#开发与测试)。
 
 ```sh
 npm install -g fxtwitter-cli
@@ -130,6 +130,8 @@ fxt --version
 
 如果只在项目内运行，可跳过 `npm link`，用 `node dist/cli.js` 代替 `fxt`。修改 TypeScript 后需要重新执行 `npm run build`。运行 `npm unlink -g fxtwitter-cli` 可移除链接，运行 `npm pack` 可生成跨平台安装包。
 
-`npm test` 构建后使用本地模拟服务和临时目录运行测试，不访问 X。GitHub Actions 在 Linux 上测试 Node.js 20.19.0、22 和 24，在 Windows 和 macOS 15 上测试 Node.js 24。每个任务还会验证从 npm 包安装后的命令入口。
+`npm test` 构建后使用本地模拟服务和临时目录运行测试，不访问 X。提交 PR 或推送到 `main` 时，GitHub Actions 在 Ubuntu 上测试 Node.js 20.19.0、22 和 24。手动运行 CLI 工作流时，还会在 Windows 和 macOS 15 上测试 Node.js 24。每个任务都会验证从 npm 包安装后的命令入口。
+
+维护者可参阅[发布指南](https://github.com/Castor6/fxtwitter-cli/blob/main/RELEASING.md)，了解如何使用 Changesets 和发布 npm 包。
 
 项目采用 [MIT 许可](LICENSE)。该许可适用于本项目代码。FxEmbed、X 及其内容提供方保留各自权利。

@@ -17,7 +17,7 @@
 
 Windows, macOS, and Linux require Node.js 20.19 or later. We recommend Node.js 22 or 24. The CLI has no third-party runtime dependencies.
 
-> The first npm release is pending. For now, [install from source](#development-and-testing). Once published, use the command below.
+> If the package is unavailable on npm, [install from source](#development-and-testing).
 
 ```sh
 npm install -g fxtwitter-cli
@@ -130,6 +130,8 @@ fxt --version
 
 To stay local, skip `npm link` and use `node dist/cli.js` in place of `fxt`. After editing TypeScript, run `npm run build` again. Use `npm unlink -g fxtwitter-cli` to remove the link or `npm pack` to build a portable archive.
 
-`npm test` builds the CLI and runs offline tests using a local mock server and temporary directories. GitHub Actions tests Node.js 20.19.0, 22, and 24 on Linux and Node.js 24 on Windows and macOS 15. Each job also checks the installed command from the npm archive.
+`npm test` builds the CLI and runs offline tests using a local mock server and temporary directories. On pull requests and pushes to `main`, GitHub Actions tests Node.js 20.19.0, 22, and 24 on Ubuntu. Running the CLI workflow manually also tests Node.js 24 on Windows and macOS 15. Each job checks the installed command from the npm archive.
+
+Maintainers can follow the [release guide](https://github.com/Castor6/fxtwitter-cli/blob/main/RELEASING.md) for Changesets and npm publishing.
 
 The [MIT license](LICENSE) covers this project's code. FxEmbed, X, and content providers retain their respective rights.
