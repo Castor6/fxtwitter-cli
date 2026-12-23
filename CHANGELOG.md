@@ -1,5 +1,11 @@
 # fxtwitter-cli
 
+## 0.2.1
+
+### Patch Changes
+
+- 78d0de6: Add npm keywords to help users find the CLI when searching for Twitter tools and AI agent skills.
+
 ## 0.2.0
 
 ### Minor Changes
