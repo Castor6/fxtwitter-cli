@@ -1,0 +1,49 @@
+name: Version packages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: version-packages
+  cancel-in-progress: false
+
+jobs:
+  version:
+    if: github.repository == 'Castor6/fxtwitter-cli' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        run: |
+          if git ls-files '.changeset/*.md' ':!.changeset/README.md' | grep -q .; then
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.changes.outputs.pending
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - if: steps.changes.outputs.pending
+        run: npm ci --ignore-scripts
+      - if: steps.changes.outputs.pending
+        env:
+          HAS_TOKEN: ${{ secrets.CHANGESETS_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" != true ]; then
+            echo "::error::Set CHANGESETS_TOKEN and rerun Version packages on main."
+            exit 1
+          fi
+      - if: steps.changes.outputs.pending
+        uses: changesets/action@a45c4d594aa4e2c509dc14a9f2b3b67ba3780d0d # v1.9.0
+        with:
+          github-token: ${{ secrets.CHANGESETS_TOKEN }}
+          commitMode: github-api
+          version: npm run version-packages
+          commit: "chore: version packages"
+          title: "chore: version packages"
