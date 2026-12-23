@@ -130,6 +130,6 @@ fxt --version
 
 如果只在项目内运行，可跳过 `npm link`，用 `node dist/cli.js` 代替 `fxt`。修改 TypeScript 后需要重新执行 `npm run build`。运行 `npm unlink -g fxtwitter-cli` 可移除链接，运行 `npm pack` 可生成跨平台安装包。
 
-`npm test` 构建后使用本地模拟服务和临时目录运行测试，不访问 X。GitHub Actions 配置覆盖 Windows、macOS、Linux 与 Node.js 20.19、22、24，并验证从 npm 包安装后的命令入口。
+`npm test` 构建后使用本地模拟服务和临时目录运行测试，不访问 X。GitHub Actions 在 Linux 上测试 Node.js 20.19.0、22 和 24，在 Windows 和 macOS 15 上测试 Node.js 24。每个任务还会验证从 npm 包安装后的命令入口。
 
 项目采用 [MIT 许可](LICENSE)。该许可适用于本项目代码。FxEmbed、X 及其内容提供方保留各自权利。

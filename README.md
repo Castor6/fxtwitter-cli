@@ -130,6 +130,6 @@ fxt --version
 
 To stay local, skip `npm link` and use `node dist/cli.js` in place of `fxt`. After editing TypeScript, run `npm run build` again. Use `npm unlink -g fxtwitter-cli` to remove the link or `npm pack` to build a portable archive.
 
-`npm test` builds the CLI and runs offline tests using a local mock server and temporary directories. The GitHub Actions workflow covers Windows, macOS, and Linux on Node.js 20.19, 22, and 24. It also checks the installed command from the npm archive.
+`npm test` builds the CLI and runs offline tests using a local mock server and temporary directories. GitHub Actions tests Node.js 20.19.0, 22, and 24 on Linux and Node.js 24 on Windows and macOS 15. Each job also checks the installed command from the npm archive.
 
 The [MIT license](LICENSE) covers this project's code. FxEmbed, X, and content providers retain their respective rights.
