@@ -1,19 +1,59 @@
 name: Publish release
 on:
-  pull_request:
+  push:
     branches: [main]
-    types: [closed]
+    paths: [package.json]
+  workflow_dispatch:
+    inputs:
+      version_pr:
+        description: Merged Changesets PR number to recover
+        required: true
+        type: number
+
+concurrency:
+  group: npm-release-${{ github.ref }}
+  cancel-in-progress: false
 
 permissions:
   contents: read
 
 jobs:
+  resolve:
+    if: github.repository == 'Castor6/fxtwitter-cli' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      commit: ${{ steps.version.outputs.commit }}
+    steps:
+      - id: version
+        name: Identify the merged Changesets PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION_PR: ${{ inputs.version_pr }}
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            [[ "$VERSION_PR" =~ ^[1-9][0-9]*$ ]]
+            gh api "repos/$GITHUB_REPOSITORY/pulls/$VERSION_PR" --jq '[.]' > prs.json
+          else
+            gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls" > prs.json
+          fi
+          commit=$(jq -r --arg repo "$GITHUB_REPOSITORY" --arg sha "$GITHUB_SHA" '
+            .[] | select(.merged_at and .base.ref == "main" and
+              .head.repo.full_name == $repo and .head.ref == "changeset-release/main" and
+              (env.GITHUB_EVENT_NAME == "workflow_dispatch" or .merge_commit_sha == $sha))
+            | .merge_commit_sha' prs.json)
+          if [[ -z "$commit" && "$GITHUB_EVENT_NAME" == push ]]; then
+            echo "No version PR merged at this commit. Skipping publication."
+            exit 0
+          fi
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Expected one merged version PR"; exit 1; }
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+
   package:
-    if: >-
-      github.repository == 'Castor6/fxtwitter-cli' &&
-      github.event.pull_request.merged &&
-      github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.head.ref == 'changeset-release/main'
+    needs: resolve
+    if: needs.resolve.outputs.commit != ''
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.pack.outputs.version }}
@@ -21,8 +61,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 0
           persist-credentials: false
+      - name: Build only the approved version from main
+        env:
+          COMMIT: ${{ needs.resolve.outputs.commit }}
+        run: |
+          git merge-base --is-ancestor "$COMMIT" "$GITHUB_SHA"
+          version=$(git show "$COMMIT:package.json" | jq -er .version)
+          test "$version" = "$(jq -er .version package.json)"
+          test "$version" != "$(git show "$COMMIT^1:package.json" | jq -er .version)"
+          git checkout --detach "$COMMIT"
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -93,7 +142,7 @@ jobs:
           exit 1
 
   github-release:
-    needs: [package, publish]
+    needs: [resolve, package, publish]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -105,7 +154,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          COMMIT: ${{ github.event.pull_request.merge_commit_sha }}
+          COMMIT: ${{ needs.resolve.outputs.commit }}
           VERSION: ${{ needs.package.outputs.version }}
         run: |
           sha256sum -c SHA256SUMS
