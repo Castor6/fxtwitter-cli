@@ -6,7 +6,7 @@
 
 ## Quick install
 
-**When asked to install this repository in Codex or Claude Code, install both the `fxt` CLI and the `fxtwitter` skill by default.** npm installs only the CLI. For terminal-only use, run just the first command.
+**If your agent supports Agent Skills, install both the `fxt` CLI and the `fxtwitter` skill for that agent by default.** npm installs only the CLI. For terminal-only use, run just the first command.
 
 You can paste this request into your agent:
 
@@ -14,14 +14,16 @@ You can paste this request into your agent:
 
 Windows, macOS, and Linux require Node.js 20.19 or later. We recommend Node.js 22 or 24. The CLI has no third-party runtime dependencies.
 
-The commands below target Codex across all projects for the current user. For Claude Code, replace `codex` with `claude-code` in both installation and verification commands. If you already have `fxt` 0.2.0 or later, run just the second command to add the [skill](skills/fxtwitter/SKILL.md). If you installed the bundled skill from 0.1.0, back up local edits first.
+The examples below use Codex and apply across all projects for the current user. For other agents, replace `-a codex` in both installation and verification commands with the appropriate [Skills CLI](https://github.com/vercel-labs/skills) flag, such as `-a claude-code` for Claude Code or `-a cursor` for Cursor.
+
+If you already have `fxt` 0.2.0 or later, run just the second command to add the [skill](skills/fxtwitter/SKILL.md). If you installed the bundled skill from 0.1.0, back up local edits first.
 
 ```sh
 npm install -g fxtwitter-cli
 npx --yes skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex -y
 ```
 
-Verify both installations in the agent’s environment. Check that the CLI version is at least 0.2.0 and that the [Skills CLI](https://github.com/vercel-labs/skills) lists `fxtwitter`.
+Verify both installations in the agent’s environment. Check that the CLI version is at least 0.2.0 and that `fxtwitter` appears in the current agent’s skill list.
 
 ```sh
 fxt --version

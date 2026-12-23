@@ -6,7 +6,7 @@
 
 ## 快速安装
 
-**用 Codex 或 Claude Code 安装本仓库时，默认同时安装 `fxt` 命令行工具和 `fxtwitter` Skill。** npm 只安装 CLI。如果只在终端使用，执行第一条命令即可。
+**如果当前 Agent 支持 Agent Skills，安装本仓库时默认同时安装 `fxt` 命令行工具和当前 Agent 的 `fxtwitter` Skill。** npm 只安装 CLI。如果只在终端使用，执行第一条命令即可。
 
 可以直接把这句话发给 Agent：
 
@@ -14,14 +14,16 @@
 
 Windows、macOS 和 Linux 均需 Node.js 20.19 或更高版本，建议使用 22 或 24。CLI 运行时没有第三方依赖。
 
-以下命令适用于 Codex，对当前用户的所有项目生效。使用 Claude Code 时，将安装和验证命令中的 `codex` 都换成 `claude-code`。如果已安装 `fxt` 0.2.0 或更高版本，可直接执行第二条命令补装 [Skill](skills/fxtwitter/SKILL.md)。如果曾从 0.1.0 的 npm 包安装 Skill，请先备份本地修改。
+以下以 Codex 为例，安装后对当前用户的所有项目生效。使用其他 Agent 时，请将安装和验证命令中的 `-a codex` 都改为 [Skills CLI](https://github.com/vercel-labs/skills) 对应的 Agent 参数，例如 Claude Code 用 `-a claude-code`，Cursor 用 `-a cursor`。
+
+如果已安装 `fxt` 0.2.0 或更高版本，可直接执行第二条命令补装 [Skill](skills/fxtwitter/SKILL.md)。如果曾从 0.1.0 的 npm 包安装 Skill，请先备份本地修改。
 
 ```sh
 npm install -g fxtwitter-cli
 npx --yes skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex -y
 ```
 
-在 Agent 环境中分别验证两项安装。确认 CLI 版本至少为 0.2.0，并且 [Skills CLI](https://github.com/vercel-labs/skills) 列表中有 `fxtwitter`。
+在 Agent 环境中分别验证两项安装。确认 CLI 版本至少为 0.2.0，并且当前 Agent 的 Skill 列表中有 `fxtwitter`。
 
 ```sh
 fxt --version
