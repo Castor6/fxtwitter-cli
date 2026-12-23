@@ -4,39 +4,33 @@
 
 `fxt` 是面向终端、脚本和 AI Agent 的非官方 [FxTwitter API v2](https://docs.fxembed.com/api/introduction/) 客户端。你可以读取公开的 X / Twitter 推文、追踪账号并导出结果，无需提供 X 账号、Cookie 或 API Key。
 
-## 使用 fxt 的优势
+## 快速安装
 
-- **节省 Agent 上下文。** `--compact` 保留正文、作者、原文链接和互动数据，省去嵌套的用户资料。
-- **省去翻页和去重代码。** `fxt timeline NASA -n 50` 自动翻页，按推文 ID 去重，最多返回 50 条动态。
-- **只看新增动态。** `fxt watch "NASA,OpenAI"` 在本地按账号记录已输出的推文 ID，下次运行时跳过这些推文。
-- **结果可以直接用。** 推文串可导出为 Markdown，脚本可逐行读取 JSONL，还能通过退出码区分空结果、限流和服务故障。
+**用 Codex 或 Claude Code 安装本仓库时，默认同时安装 `fxt` 命令行工具和 `fxtwitter` Skill。** npm 只安装 CLI。如果只在终端使用，执行第一条命令即可。
 
-## 快速开始
+可以直接把这句话发给 Agent：
 
-### 安装命令行工具
+> 帮我安装 https://github.com/Castor6/fxtwitter-cli ，包括 CLI 和当前 Agent 的 fxtwitter Skill，并分别验证是否安装成功。
 
 Windows、macOS 和 Linux 均需 Node.js 20.19 或更高版本，建议使用 22 或 24。CLI 运行时没有第三方依赖。
 
+以下命令适用于 Codex，对当前用户的所有项目生效。使用 Claude Code 时，将安装和验证命令中的 `codex` 都换成 `claude-code`。如果已安装 `fxt` 0.2.0 或更高版本，可直接执行第二条命令补装 [Skill](skills/fxtwitter/SKILL.md)。如果曾从 0.1.0 的 npm 包安装 Skill，请先备份本地修改。
+
 ```sh
 npm install -g fxtwitter-cli
+npx --yes skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex -y
 ```
 
+在 Agent 环境中分别验证两项安装。确认 CLI 版本至少为 0.2.0，并且 [Skills CLI](https://github.com/vercel-labs/skills) 列表中有 `fxtwitter`。
+
 ```sh
-fxt --help
-fxt tweet "https://x.com/jack/status/20" --compact
+fxt --version
+npx --yes skills list -g -a codex
 ```
+
+打开新的 Agent 会话，试试「用 fxtwitter 读取 https://x.com/jack/status/20 并概括内容」。
 
 卸载 npm 包时运行 `npm uninstall -g fxtwitter-cli`。
-
-### 为 Agent 安装 Skill
-
-确认 Agent 环境中的 `fxt --version` 显示 0.2.0 或更高版本。使用 [Skills CLI](https://github.com/vercel-labs/skills) 从 GitHub 安装[配套 Skill](https://github.com/Castor6/fxtwitter-cli/tree/main/skills/fxtwitter)。如果之前从 0.1.0 的 npm 包安装过 Skill，请先备份本地修改，再执行一次下方命令切换来源。
-
-```sh
-npx skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex
-```
-
-使用 Claude Code 时，把最后的 `codex` 换成 `claude-code`。`-g` 表示对当前用户的所有项目生效。安装完成后，打开新的 Agent 会话，试试「用 fxtwitter 读取 https://x.com/jack/status/20 并概括内容」。
 
 ### 更新
 
@@ -44,9 +38,18 @@ npx skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex
 
 交互式查询每天最多检查一次 npm 官方仓库，更新提示写入标准错误。设置 `FXT_NO_UPDATE_CHECK=1` 可关闭自动检查。重定向输出、JSON、JSONL、`--compact`、CI 或自定义 `FXT_BASE_URL` 时会跳过自动检查。程序不会自动安装更新。
 
+## 使用 fxt 的优势
+
+- **节省 Agent 上下文。** `--compact` 保留正文、作者、原文链接和互动数据，省去嵌套的用户资料。
+- **省去翻页和去重代码。** `fxt timeline NASA -n 50` 自动翻页，按推文 ID 去重，最多返回 50 条动态。
+- **只看新增动态。** `fxt watch "NASA,OpenAI"` 在本地按账号记录已输出的推文 ID，下次运行时跳过这些推文。
+- **结果可以直接用。** 推文串可导出为 Markdown，脚本可逐行读取 JSONL，还能通过退出码区分空结果、限流和服务故障。
+
 ## 常用查询
 
 ```sh
+fxt --help
+fxt tweet "https://x.com/jack/status/20" --compact
 fxt tweet 20 --lang zh
 fxt thread "https://x.com/jack/status/20" -f md
 fxt replies 20 --ranking likes -n 10 --compact
