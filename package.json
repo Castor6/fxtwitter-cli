@@ -1,6 +1,6 @@
 {
   "name": "fxtwitter-cli",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Unofficial cross-platform CLI for the FxTwitter public API",
   "type": "module",
   "repository": {
@@ -8,14 +8,23 @@
     "url": "git+https://github.com/Castor6/fxtwitter-cli.git"
   },
   "homepage": "https://github.com/Castor6/fxtwitter-cli#readme",
-  "bugs": { "url": "https://github.com/Castor6/fxtwitter-cli/issues" },
+  "bugs": {
+    "url": "https://github.com/Castor6/fxtwitter-cli/issues"
+  },
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "bin": { "fxt": "dist/cli.js" },
-  "files": ["dist", "README.zh-CN.md"],
-  "engines": { "node": ">=20.19" },
+  "bin": {
+    "fxt": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.zh-CN.md"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
   "license": "MIT",
   "scripts": {
     "build": "tsc",
