@@ -28,6 +28,7 @@ jobs:
         shell: bash
         run: |
           npm install -g ./fxtwitter-cli-*.tgz --ignore-scripts --no-audit --no-fund
+          test ! -e "$(npm root -g)/fxtwitter-cli/skills"
           fxt --version
           fxt --help
   validate:

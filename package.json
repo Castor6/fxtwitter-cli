@@ -14,7 +14,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "bin": { "fxt": "dist/cli.js" },
-  "files": ["dist", "skills", "README.zh-CN.md"],
+  "files": ["dist", "README.zh-CN.md"],
   "engines": { "node": ">=20.19" },
   "license": "MIT",
   "scripts": {
