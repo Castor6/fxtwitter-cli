@@ -4,39 +4,33 @@
 
 `fxt` is an unofficial [FxTwitter API v2](https://docs.fxembed.com/api/introduction/) client for terminals, scripts, and AI agents. Read public X / Twitter posts, track accounts, and export results without an X account, cookies, or an API key.
 
-## Why fxt?
+## Quick install
 
-- **Spend less context on metadata.** `--compact` keeps the post text, author, link, and engagement counts while dropping nested profile details.
-- **Skip the pagination code.** `fxt timeline NASA -n 50` follows cursors and removes duplicate posts across pages, returning up to 50 results.
-- **Track only new posts.** `fxt watch "NASA,OpenAI"` remembers post IDs locally and skips posts it has already reported for each account.
-- **Use the output directly.** Save a thread as Markdown, feed JSONL into a script, or use exit codes to distinguish an empty result from a rate limit or service failure.
+**When asked to install this repository in Codex or Claude Code, install both the `fxt` CLI and the `fxtwitter` skill by default.** npm installs only the CLI. For terminal-only use, run just the first command.
 
-## Quick start
+You can paste this request into your agent:
 
-### Install the CLI
+> Install https://github.com/Castor6/fxtwitter-cli including the CLI and the fxtwitter skill for this agent. Verify both installations separately.
 
 Windows, macOS, and Linux require Node.js 20.19 or later. We recommend Node.js 22 or 24. The CLI has no third-party runtime dependencies.
 
+The commands below target Codex across all projects for the current user. For Claude Code, replace `codex` with `claude-code` in both installation and verification commands. If you already have `fxt` 0.2.0 or later, run just the second command to add the [skill](skills/fxtwitter/SKILL.md). If you installed the bundled skill from 0.1.0, back up local edits first.
+
 ```sh
 npm install -g fxtwitter-cli
+npx --yes skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex -y
 ```
 
+Verify both installations in the agent’s environment. Check that the CLI version is at least 0.2.0 and that the [Skills CLI](https://github.com/vercel-labs/skills) lists `fxtwitter`.
+
 ```sh
-fxt --help
-fxt tweet "https://x.com/jack/status/20" --compact
+fxt --version
+npx --yes skills list -g -a codex
 ```
+
+Open a new agent session and try “Use fxtwitter to read https://x.com/jack/status/20 and summarize the post.”
 
 To uninstall the npm package, run `npm uninstall -g fxtwitter-cli`.
-
-### Install the skill for your agent
-
-Check that `fxt --version` reports 0.2.0 or later in your agent’s environment. Install the [companion skill](https://github.com/Castor6/fxtwitter-cli/tree/main/skills/fxtwitter) directly from GitHub with the [Skills CLI](https://github.com/vercel-labs/skills). If you installed the bundled skill from 0.1.0, save local edits and run this command once to switch sources.
-
-```sh
-npx skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex
-```
-
-For Claude Code, replace the final `codex` with `claude-code`. The `-g` flag makes the skill available across projects for the current user. Open a new agent session and try “Use fxtwitter to read https://x.com/jack/status/20 and summarize the post.”
 
 ### Updates
 
@@ -44,9 +38,18 @@ Run `fxt update --check` to check npm and `fxt update` to upgrade the global CLI
 
 Interactive queries check the public npm registry at most once a day and print notices to stderr. Set `FXT_NO_UPDATE_CHECK=1` to opt out. Automatic checks are skipped for redirected output, JSON, JSONL, `--compact`, CI and custom `FXT_BASE_URL` endpoints. Nothing installs automatically.
 
+## Why fxt?
+
+- **Spend less context on metadata.** `--compact` keeps the post text, author, link, and engagement counts while dropping nested profile details.
+- **Skip the pagination code.** `fxt timeline NASA -n 50` follows cursors and removes duplicate posts across pages, returning up to 50 results.
+- **Track only new posts.** `fxt watch "NASA,OpenAI"` remembers post IDs locally and skips posts it has already reported for each account.
+- **Use the output directly.** Save a thread as Markdown, feed JSONL into a script, or use exit codes to distinguish an empty result from a rate limit or service failure.
+
 ## Common queries
 
 ```sh
+fxt --help
+fxt tweet "https://x.com/jack/status/20" --compact
 fxt tweet 20 --lang zh
 fxt thread "https://x.com/jack/status/20" -f md
 fxt replies 20 --ranking likes -n 10 --compact
