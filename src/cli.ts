@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { createRequire } from 'node:module';
+import { current, notify, update } from './update.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import {
   apiBase,
@@ -38,6 +38,7 @@ Usage: fxt <command> [target] [options]
   download <id|url>       Save photos/videos [--dir <folder>] without overwriting
   watch <a,b,...>         Report unseen posts once [--state <file>] [--interval <seconds>]
   doctor                  Probe post, timeline, and search availability
+  update [--check]        Upgrade the global npm CLI or only check for updates
 
   -n, --limit <n>         Maximum rows (per account for watch), 1-1000
   --pages <n>             Page cap 1-20 (default 1, or 5 with --limit)
@@ -126,10 +127,11 @@ async function run() {
       interval: { type: 'string' },
       state: { type: 'string' },
       once: { type: 'boolean' },
+      check: { type: 'boolean' },
     },
   });
   if (v.version) {
-    console.log(createRequire(import.meta.url)('../package.json').version);
+    console.log(current);
     return;
   }
   if (v.help || !process.argv.slice(2).length) {
@@ -144,12 +146,14 @@ async function run() {
   const watch = command === 'watch',
     save = command === 'download';
   const route = Object.hasOwn(routes, command) ? routes[command] : undefined;
-  if (!route && !watch && !save && command !== 'doctor')
+  const upgrading = command === 'update';
+  if (!route && !watch && !save && command !== 'doctor' && !upgrading)
     usage(`Unknown command "${command}". Try fxt --help`);
-  const target = command !== 'doctor' && route?.input !== 'none';
+  const target = !upgrading && command !== 'doctor' && route?.input !== 'none';
   if (extra.length || (target ? !input.trim() : positionals.length > 1))
     usage(`${command} expects ${target ? 'one target' : 'no target'}. Try fxt --help`);
   const valid: Record<string, boolean | undefined> = {
+    check: upgrading,
     limit: watch || !!(route && !['tweet', 'user'].includes(command)),
     pages: watch || route?.cursor,
     cursor: route?.cursor,
@@ -183,7 +187,23 @@ async function run() {
     withReplies: v['with-replies'],
   };
   const timeout = integer(v.timeout, 'timeout', 600);
+  if (upgrading) {
+    if (!machine && mode !== 'text') usage('Use text, json, or jsonl with update');
+    const result = await update(!!v.check, (timeout ?? 10) * 1000);
+    console.log(machine ? JSON.stringify(result) : result.message);
+    return;
+  }
   const get = createClient(apiBase(), (timeout ?? 20) * 1000);
+  if (
+    process.stdout.isTTY &&
+    process.stderr.isTTY &&
+    !machine &&
+    !v.compact &&
+    !process.env.CI &&
+    !process.env.FXT_NO_UPDATE_CHECK &&
+    !process.env.FXT_BASE_URL
+  )
+    void notify();
   async function emit(result: Result) {
     const output = format(result, mode, v.compact);
     if (output)

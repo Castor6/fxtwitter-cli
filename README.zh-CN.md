@@ -17,8 +17,6 @@
 
 Windows、macOS 和 Linux 均需 Node.js 20.19 或更高版本，建议使用 22 或 24。CLI 运行时没有第三方依赖。
 
-> 如果 npm 上暂时找不到这个包，请[从源码安装](#开发与测试)。
-
 ```sh
 npm install -g fxtwitter-cli
 ```
@@ -32,15 +30,19 @@ fxt tweet "https://x.com/jack/status/20" --compact
 
 ### 为 Agent 安装 Skill
 
-先按上面的步骤全局安装 CLI，并确认在 Agent 的运行环境中可以执行 `fxt --version`。npm 包内含[配套 Skill](skills/fxtwitter/SKILL.md)，安装 CLI 时不会自动修改 Agent 配置。
-
-在 PowerShell、Bash 或 Zsh 中，使用 [Skills CLI](https://github.com/vercel-labs/skills) 将这份 Skill 安装到 Codex。
+确认 Agent 环境中的 `fxt --version` 显示 0.2.0 或更高版本。使用 [Skills CLI](https://github.com/vercel-labs/skills) 从 GitHub 安装[配套 Skill](https://github.com/Castor6/fxtwitter-cli/tree/main/skills/fxtwitter)。如果之前从 0.1.0 的 npm 包安装过 Skill，请先备份本地修改，再执行一次下方命令切换来源。
 
 ```sh
-npx skills add "$(npm root -g)/fxtwitter-cli/skills/fxtwitter" -g -a codex
+npx skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex
 ```
 
 使用 Claude Code 时，把最后的 `codex` 换成 `claude-code`。`-g` 表示对当前用户的所有项目生效。安装完成后，打开新的 Agent 会话，试试「用 fxtwitter 读取 https://x.com/jack/status/20 并概括内容」。
+
+### 更新
+
+运行 `fxt update --check` 检查新版本，运行 `fxt update` 升级全局 CLI。若当前为 0.1.0，请先运行 `npm install -g fxtwitter-cli@latest`。Skill 可通过 `npx skills update fxtwitter` 单独更新。
+
+交互式查询每天最多检查一次 npm 官方仓库，更新提示写入标准错误。设置 `FXT_NO_UPDATE_CHECK=1` 可关闭自动检查。重定向输出、JSON、JSONL、`--compact`、CI 或自定义 `FXT_BASE_URL` 时会跳过自动检查。程序不会自动安装更新。
 
 ## 常用查询
 

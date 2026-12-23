@@ -83,7 +83,7 @@ jobs:
             200) echo "Version already published. Checking integrity before continuing." ;;
             *) echo "Registry returned HTTP $status"; exit 1 ;;
           esac
-          for attempt in {1..12}; do
+          for attempt in {1..120}; do
             if curl -fsS "$url" -o metadata.json; then
               test "$(jq -r .dist.integrity metadata.json)" = "$EXPECTED"
               exit 0

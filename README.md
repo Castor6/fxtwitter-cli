@@ -17,8 +17,6 @@
 
 Windows, macOS, and Linux require Node.js 20.19 or later. We recommend Node.js 22 or 24. The CLI has no third-party runtime dependencies.
 
-> If the package is unavailable on npm, [install from source](#development-and-testing).
-
 ```sh
 npm install -g fxtwitter-cli
 ```
@@ -32,15 +30,19 @@ To uninstall the npm package, run `npm uninstall -g fxtwitter-cli`.
 
 ### Install the skill for your agent
 
-Install the CLI globally as shown above and check that `fxt --version` works in your agent’s environment. The npm package includes the [companion skill](skills/fxtwitter/SKILL.md). Installing the CLI leaves agent settings unchanged.
-
-In PowerShell, Bash, or Zsh, use the [Skills CLI](https://github.com/vercel-labs/skills) to install the bundled skill for Codex.
+Check that `fxt --version` reports 0.2.0 or later in your agent’s environment. Install the [companion skill](https://github.com/Castor6/fxtwitter-cli/tree/main/skills/fxtwitter) directly from GitHub with the [Skills CLI](https://github.com/vercel-labs/skills). If you installed the bundled skill from 0.1.0, save local edits and run this command once to switch sources.
 
 ```sh
-npx skills add "$(npm root -g)/fxtwitter-cli/skills/fxtwitter" -g -a codex
+npx skills add Castor6/fxtwitter-cli --skill fxtwitter -g -a codex
 ```
 
 For Claude Code, replace the final `codex` with `claude-code`. The `-g` flag makes the skill available across projects for the current user. Open a new agent session and try “Use fxtwitter to read https://x.com/jack/status/20 and summarize the post.”
+
+### Updates
+
+Run `fxt update --check` to check npm and `fxt update` to upgrade the global CLI. For 0.1.0, use `npm install -g fxtwitter-cli@latest` first. Update the skill separately with `npx skills update fxtwitter`.
+
+Interactive queries check the public npm registry at most once a day and print notices to stderr. Set `FXT_NO_UPDATE_CHECK=1` to opt out. Automatic checks are skipped for redirected output, JSON, JSONL, `--compact`, CI and custom `FXT_BASE_URL` endpoints. Nothing installs automatically.
 
 ## Common queries
 

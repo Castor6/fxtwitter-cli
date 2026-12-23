@@ -101,7 +101,17 @@ async function json(...args) {
 
 test('CLI help and packaged version', async () => {
   assert.match((await run('--help')).stdout, /timeline/);
+  assert.match((await run('--help')).stdout, /update \[--check\]/);
   assert.match((await run('-v')).stdout, /^\d+\.\d+\.\d+/);
+});
+test('reject invalid update options before contacting npm', async () => {
+  for (const args of [
+    ['update', 'extra'],
+    ['tweet', '20', '--check'],
+    ['update', '--limit', '5'],
+    ['update', '-f', 'md'],
+  ])
+    assert.equal((await run(...args)).code, 2);
 });
 test('X links, UTF-8, compact mode and full JSON', async () => {
   const result = await run('tweet', 'https://x.com/jack/status/20?s=20&abc=yes', '--compact');
